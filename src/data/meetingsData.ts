@@ -1,0 +1,43 @@
+import { MeetingNumber, MeetingPlan } from '../types/falakuna';
+
+export const DEFAULT_MEETINGS: Record<MeetingNumber, MeetingPlan> = {
+  1: {
+    meeting: 1,
+    title: 'Pertemuan 1',
+    topic: 'Tabung — Beduk Masjid',
+    subtitle: 'Unsur alas, tutup, selimut, jaring-jaring, luas, & volume tabung.',
+    learningGoal: 'Amati Beduk 3D di Masjid/Lab, lalu selesaikan Misi 1.',
+    teacherNote: 'Bedakan luas selimut (2πrt) dan luas permukaan penuh (2πr(r + t)).',
+    isUnlocked: true,
+    shapes: ['tabung'],
+    missionIds: ['misi-1'],
+    recommendedLocation: 'masjid',
+    islamicValue: 'Memakmurkan masjid (QS. At-Taubah: 18)',
+  },
+  2: {
+    meeting: 2,
+    title: 'Pertemuan 2',
+    topic: 'Setengah Bola & Kerucut',
+    subtitle: 'Kubah setengah bola, garis pelukis kerucut, penampang, & Pythagoras.',
+    learningGoal: 'Eksplorasi Kubah & Kerucut 3D, lalu selesaikan Misi 2 & Misi 3.',
+    teacherNote: 'Teliti membedakan jari-jari (r) dan diameter (d = 2r).',
+    isUnlocked: true,
+    shapes: ['setengah_bola', 'kerucut'],
+    missionIds: ['misi-2', 'misi-4'],
+    recommendedLocation: 'taman',
+    islamicValue: 'Simetri & ketelitian ukuran (QS. Al-Mulk: 3)',
+  },
+  3: {
+    meeting: 3,
+    title: 'Pertemuan 3',
+    topic: 'Gabungan & Musyawarah',
+    subtitle: 'Bangun ruang gabungan menara-kubah, proyek kelompok, & tantangan akhir.',
+    learningGoal: 'Tuntaskan Misi 4, simpan Musyawarah Kelompok, & mainkan Permainan.',
+    teacherNote: 'Bidang yang saling berimpit di dalam tidak dihitung pada luas luar.',
+    isUnlocked: true,
+    shapes: ['gabungan'],
+    missionIds: ['misi-3'],
+    recommendedLocation: 'musyawarah',
+    islamicValue: 'Kerja sama & amanah (QS. Al-Ma’idah: 2)',
+  },
+};

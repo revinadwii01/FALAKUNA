@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: Arial, Helvetica, sans-serif;
+
+  --color-emerald-deep: #043927;
+  --color-emerald-primary: #085A3F;
+  --color-emerald-bright: #0D9468;
+  --color-cream-canvas: #F4F8FA;
+  --color-cream-surface: #FFF8E7;
+  --color-cream-card: #FFFFFF;
+  --color-gold-accent: #EAB308;
+  --color-gold-bright: #FACC15;
+  --color-gold-dark: #9A6B06;
+  --color-ink-primary: #0A261C;
+  --color-ink-muted: #2B4C40;
+}
+
+@layer base {
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  html {
+    font-size: 16px;
+    line-height: 1.55;
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display,
+  .font-serif {
+    font-family: Arial, Helvetica, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  .font-math,
+  code,
+  pre {
+    font-family: Arial, Helvetica, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Ornate Emerald-Gold Button & Frame styling inspired by FALAKUNA visual emblem */
+.falakuna-btn-emerald {
+  background: linear-gradient(180deg, #0D6E4E 0%, #05442F 100%);
+  border: 2px solid #F2C94C;
+  box-shadow:
+    0 4px 14px rgba(4, 57, 39, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.falakuna-btn-emerald:hover {
+  background: linear-gradient(180deg, #10805B 0%, #065239 100%);
+}
+
+.falakuna-ribbon-gold {
+  background: linear-gradient(180deg, #FFE484 0%, #E7B334 100%);
+  border: 2px solid #9A6B06;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.falakuna-dialogue-box {
+  background: linear-gradient(180deg, #FFFDF7 0%, #FBF0D4 100%);
+  border: 2px solid #D4A12A;
+  box-shadow: 0 6px 20px rgba(4, 57, 39, 0.18);
+}
+
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
