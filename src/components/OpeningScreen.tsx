@@ -2,13 +2,11 @@ import React, { useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   GraduationCap,
   Play,
   Sliders,
   Trophy,
   UserCheck,
-  Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -42,11 +40,9 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({
   const {
     state,
     isLoggedIn,
-    allStudents,
     teacherConfig,
     effectiveMissions,
     loginStudent,
-    switchStudent,
     logoutStudent,
     updateAudioSettings,
     getNextStepRecommendation,
@@ -116,20 +112,6 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({
         onResumeTarget('pertemuan', { meeting: 1, shape: 'tabung' });
       }
     }, loadedState.student.name);
-  };
-
-  const handleQuickPickStudent = (studentId: string) => {
-    const picked = allStudents.find((s) => s.student.id === studentId);
-    if (!picked) return;
-    switchStudent(studentId);
-    const pickedNext = getNextStepRecommendation(picked);
-    triggerTransition(() => {
-      onResumeTarget(pickedNext.location, {
-        meeting: pickedNext.meeting,
-        shape: pickedNext.shape,
-        missionId: pickedNext.missionId,
-      });
-    }, picked.student.name);
   };
 
   return (
@@ -326,27 +308,6 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({
                   />
                 </div>
                 {formError && <p className="text-xs font-bold text-red-700">{formError}</p>}
-                {allStudents.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-[11px] font-bold text-[#043927] flex items-center gap-1 mr-1">
-                      <Users className="w-3.5 h-3.5 text-[#085A3F]" />
-                      Lanjutkan:
-                    </span>
-                    {allStudents.slice(0, 4).map((acc) => (
-                      <button
-                        key={acc.student.id}
-                        type="button"
-                        onClick={() => handleQuickPickStudent(acc.student.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-[#085A3F]/30 text-[#043927] hover:bg-[#E6F4EE] cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-3 h-3 text-[#0D9468]" />
-                        <span>
-                          {acc.student.name} ({acc.student.className})
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
             )}
           </div>
