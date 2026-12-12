@@ -107,26 +107,26 @@ export interface GalleryItem {
 export const ISLAMIC_GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'kubah-masjid',
-    title: 'Kubah Masjid Berusuk',
+    title: 'Kubah Masjid Berusuk Zamrud',
     category: 'Arsitektur Utama',
     solidShape: 'Setengah Bola (Hemisphere)',
-    image: '/src/assets/images/gallery_mosque_architecture_1796998874772.jpg',
+    image: '/assets/aistudio/kubah_2e7e0980.jpeg',
     summary:
       'Kubah melindungi ruang salat utama sekaligus memantulkan akustik suara azan dan bacaan imam secara merata ke seluruh ruangan.',
     mathDetail:
-      'Permukaan luar kubah merupakan setengah bola berongga dengan luas L = 2πr². Bagian lingkar dasarnya bertumpu pada leher tabung drum.',
+      'Permukaan luar kubah merupakan setengah bola berongga dengan luas L = 2πr². Rusuk-rusuk emas membagi lengkung kubah secara simetris.',
     formula: 'L_kubah = 2πr²  |  V = ⅔πr³',
     islamicInsight:
       'Mengingatkan pada QS. Al-Mulk (67): 3 tentang keseimbangan tanpa cacat pada ciptaan Allah.',
   },
   {
     id: 'beduk-masjid',
-    title: 'Beduk Kayu Nusantara',
+    title: 'Beduk Kayu Ukir Nusantara',
     category: 'Tradisi Masjid',
     solidShape: 'Tabung (Silinder)',
-    image: '/src/assets/images/gallery_mosque_architecture_1796998874772.jpg',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-12_at_16.37.20_b4fd4482.jpeg',
     summary:
-      'Beduk di serambi masjid berfungsi sebagai penanda masuknya waktu salat dalam tradisi Islam Nusantara.',
+      'Beduk kayu berukir di serambi masjid berfungsi sebagai penanda masuknya waktu salat dalam tradisi Islam Nusantara.',
     mathDetail:
       'Badan kayu beduk membentuk selimut tabung seluas 2πrt, sedangkan dua kulit penutup di ujungnya membentuk alas dan tutup lingkaran kongruen πr².',
     formula: 'L = 2πr(r + t)  |  V = πr²t',
@@ -135,17 +135,17 @@ export const ISLAMIC_GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: 'menara-kerucut',
-    title: 'Menara Masjid & Tudung Saji',
+    title: 'Menara Masjid & Puncak Kerucut',
     category: 'Arsitektur & Budaya',
-    solidShape: 'Gabungan Tabung & Kerucut',
-    image: '/src/assets/images/gallery_cone_object_1796998874362.jpg',
+    solidShape: 'Gabungan Prisma/Tabung & Kerucut',
+    image: '/assets/aistudio/menara_446ee2ee.jpeg',
     summary:
-      'Puncak menara masjid dan tudung saji serta nasi tumpeng kenduri menampilkan bentuk kerucut yang kokoh dan simetris.',
+      'Menara masjid menjulang tinggi sebagai penanda arah kiblat dan tempat mengumandangkan azan dengan mahkota atap berbentuk kerucut.',
     mathDetail:
-      'Kerucut memiliki alas lingkaran dan satu titik puncak. Garis pelukis s dihitung lewat Pythagoras: s = √(r² + t²).',
+      'Atap menara berbentuk kerucut dengan garis pelukis s = √(r² + t²). Bidang dasar kerucut berimpit dengan puncak badan menara.',
     formula: 'L_selimut = πrs  |  V = ⅓πr²t',
     islamicInsight:
-      'Kerucut yang mengerucut ke satu titik puncak mengingatkan bahwa seluruh ilmu dan ikhtiar manusia bermuara kepada Allah Yang Maha Esa.',
+      'Puncak kerucut yang mengarah ke satu titik melambangkan seluruh ilmu dan ikhtiar manusia bermuara kepada Allah Yang Maha Esa.',
   },
   {
     id: 'ornamen-girih',

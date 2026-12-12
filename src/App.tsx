@@ -1,154 +1,105 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Award,
   BookOpen,
   Boxes,
-  CalendarDays,
   CheckCircle2,
   ChevronRight,
   CircleDot,
-  Compass,
   Cylinder,
-  Gamepad2,
   GraduationCap,
   HelpCircle,
-  Images,
   Lock,
   Menu,
-  Sliders,
   Star,
-  Target,
-  Triangle,
   UserCheck,
-  Users,
   Volume2,
   X,
 } from 'lucide-react';
 import { ProgressProvider, useProgress } from './context/ProgressContext';
 import { AppLocationId, MeetingNumber, ShapeType } from './types/falakuna';
 import { OpeningScreen } from './components/OpeningScreen';
-import { UnifiedMaterialStage } from './components/UnifiedMaterialStage';
-import { GaleriIslami } from './components/GaleriIslami';
-import { AdventureMap } from './components/AdventureMap';
-import { MeetingsHub } from './components/MeetingsHub';
-import { HalamanMasjid } from './components/HalamanMasjid';
-import { TamanIlmuMissions } from './components/TamanIlmuMissions';
-import { GeometryLab } from './components/GeometryLab';
-import { RuangMusyawarah } from './components/RuangMusyawarah';
-import { GerbangPengetahuan } from './components/GerbangPengetahuan';
+import { PertemuanPage } from './components/PertemuanPage';
 import { TeacherPortal } from './components/TeacherPortal';
 import { AchievementsModal, AudioModal, HelpModal } from './components/Modals';
 import { audioEngine } from './utils/audioEngine';
 
-const TOPIC_LINKS: {
-  shape: ShapeType;
+const MEETING_NAV: {
+  meeting: MeetingNumber;
   label: string;
-  missionId: string;
+  subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { shape: 'tabung', label: 'Tabung', missionId: 'misi-1', icon: Cylinder },
-  { shape: 'setengah_bola', label: 'Bola & ½ Bola', missionId: 'misi-2', icon: CircleDot },
-  { shape: 'kerucut', label: 'Kerucut', missionId: 'misi-4', icon: Triangle },
-  { shape: 'gabungan', label: 'Gabungan Bangun Ruang', missionId: 'misi-3', icon: Boxes },
+  {
+    meeting: 1,
+    label: 'Pertemuan 1',
+    subtitle: 'Tabung · Beduk Masjid',
+    icon: Cylinder,
+  },
+  {
+    meeting: 2,
+    label: 'Pertemuan 2',
+    subtitle: '½ Bola & Kerucut',
+    icon: CircleDot,
+  },
+  {
+    meeting: 3,
+    label: 'Pertemuan 3',
+    subtitle: 'Gabungan & Kelompok',
+    icon: Boxes,
+  },
 ];
-
-const SECONDARY_LINKS: {
-  id: AppLocationId;
-  label: string;
-  requiresP3?: boolean;
-  badge?: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: 'peta', label: 'Peta Dunia 3D', icon: Compass },
-  { id: 'gerbang', label: 'Permainan', badge: '6 Game', icon: Gamepad2 },
-  { id: 'taman', label: 'Misi Mandiri', icon: Target },
-  { id: 'musyawarah', label: 'Tantangan Kelompok', requiresP3: true, icon: Users },
-  { id: 'galeri', label: 'Galeri', icon: Images },
-  { id: 'pertemuan', label: '3 Pertemuan', icon: CalendarDays },
-  { id: 'lab', label: 'Lab 3D Penuh', icon: Sliders },
-  { id: 'guru', label: 'Mode & Rekap Guru', icon: GraduationCap },
-];
-
-const SHAPE_BREADCRUMB: Record<ShapeType, string> = {
-  tabung: 'Tabung',
-  setengah_bola: 'Setengah Bola & Bola',
-  kerucut: 'Kerucut',
-  gabungan: 'Gabungan Bangun Ruang',
-};
-
-const LOCATION_BREADCRUMB: Record<AppLocationId, string> = {
-  pembuka: 'Beranda',
-  materi: 'Materi Terstruktur',
-  pertemuan: 'Peta 3 Pertemuan',
-  peta: 'Peta Dunia 3D',
-  masjid: 'Halaman Masjid',
-  taman: 'Misi Mandiri',
-  lab: 'Lab 3D Penuh',
-  musyawarah: 'Tantangan Kelompok',
-  gerbang: 'Permainan',
-  galeri: 'Galeri Islami',
-  guru: 'Mode & Rekap Guru',
-};
 
 const FalakunaShell: React.FC = () => {
   const {
     state,
-    markLocationVisited,
+    teacherConfig,
     setActiveMeeting,
+    isMeetingCompleted,
     isMeetingUnlocked,
-    isShapeUnlocked,
     getNextStepRecommendation,
   } = useProgress();
 
-  const [location, setLocation] = useState<AppLocationId>('pembuka');
-  const [activeShape, setActiveShape] = useState<ShapeType>(() => {
-    return getNextStepRecommendation().shape || 'tabung';
+  const [screen, setScreen] = useState<'pembuka' | 'pertemuan' | 'guru'>('pembuka');
+  const [selectedMeeting, setSelectedMeeting] = useState<MeetingNumber>(() => {
+    return getNextStepRecommendation().meeting;
   });
-  const [preferredMissionId, setPreferredMissionId] = useState<string | undefined>(undefined);
+  const [preferredShape, setPreferredShape] = useState<ShapeType | undefined>(undefined);
   const [modal, setModal] = useState<'help' | 'audio' | 'recap' | null>(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  const navigateTo = (
-    loc: AppLocationId,
-    options?: { shape?: ShapeType; meeting?: MeetingNumber; missionId?: string }
-  ) => {
+  const openMeeting = (m: MeetingNumber, shape?: ShapeType) => {
     audioEngine.playClick();
-    if (options?.shape) setActiveShape(options.shape);
-    if (options?.meeting) setActiveMeeting(options.meeting);
-    if (options?.missionId) setPreferredMissionId(options.missionId);
-    setLocation(loc);
+    setSelectedMeeting(m);
+    setActiveMeeting(m);
+    setPreferredShape(shape);
+    setScreen('pertemuan');
     setMobileSidebarOpen(false);
-    markLocationVisited(loc);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectTopic = (shape: ShapeType) => {
-    if (!isShapeUnlocked(shape)) {
-      audioEngine.playError();
+  const handleResumeTarget = (
+    loc: AppLocationId,
+    options?: { shape?: ShapeType; meeting?: MeetingNumber }
+  ) => {
+    if (loc === 'guru') {
+      setScreen('guru');
       return;
     }
-    const meetingMap: Record<ShapeType, MeetingNumber> = {
-      tabung: 1,
-      setengah_bola: 2,
-      kerucut: 2,
-      gabungan: 3,
-    };
-    navigateTo('materi', { shape, meeting: meetingMap[shape] });
+    const targetMeeting = options?.meeting || getNextStepRecommendation().meeting;
+    openMeeting(targetMeeting, options?.shape);
   };
 
-  useEffect(() => {
-    if (location !== 'pembuka') {
-      markLocationVisited(location);
-    }
-  }, [location]);
-
-  if (location === 'pembuka') {
+  if (screen === 'pembuka') {
     return (
       <div className="min-h-screen bg-[#BFE3FA] text-[#0A261C]">
         <OpeningScreen
-          onResumeTarget={(loc, opts) => navigateTo(loc, opts)}
-          onOpenMeetings={() => navigateTo('pertemuan')}
-          onOpenTeacher={() => navigateTo('guru')}
+          onResumeTarget={handleResumeTarget}
+          onOpenMeetings={() => openMeeting(getNextStepRecommendation().meeting)}
+          onOpenTeacher={() => {
+            audioEngine.playClick();
+            setScreen('guru');
+          }}
           onOpenHelp={() => setModal('help')}
           onOpenAudio={() => setModal('audio')}
           onOpenRecap={() => setModal('recap')}
@@ -160,20 +111,28 @@ const FalakunaShell: React.FC = () => {
     );
   }
 
-  const p3Locked = !isMeetingUnlocked(3);
-  const currentTitle =
-    location === 'materi' ? SHAPE_BREADCRUMB[activeShape] : LOCATION_BREADCRUMB[location];
-  const isFullViewportCanvas = location === 'peta' || location === 'lab';
+  const currentBreadcrumb =
+    screen === 'guru'
+      ? 'Portal Guru'
+      : `${teacherConfig.meetings[selectedMeeting].title}: ${teacherConfig.meetings[selectedMeeting].topic}`;
+
+  const completedMeetingsCount = ([1, 2, 3] as MeetingNumber[]).filter((m) =>
+    isMeetingCompleted(m)
+  ).length;
 
   const SidebarContent = (
     <div className="h-full flex flex-col justify-between bg-gradient-to-b from-[#085A3F] via-[#05442F] to-[#03291C] text-white border-r-2 border-[#D4A12A] select-none">
       {/* Top Brand Header */}
-      <div className="p-4 space-y-4 overflow-y-auto flex-1">
+      <div className="p-4 space-y-5 overflow-y-auto flex-1">
         <button
           type="button"
-          onClick={() => navigateTo('pembuka')}
-          className="w-full flex items-center gap-2.5 text-left pb-3 border-b border-[#F2C94C]/35 cursor-pointer group"
-          title="Kembali ke Halaman Masuk"
+          onClick={() => {
+            audioEngine.playClick();
+            setScreen('pembuka');
+            setMobileSidebarOpen(false);
+          }}
+          className="w-full flex items-center gap-2.5 text-left pb-3.5 border-b border-[#F2C94C]/35 cursor-pointer group"
+          title="Kembali ke Halaman Depan"
         >
           <div className="w-10 h-10 rounded-xl bg-[#043927] border border-[#F2C94C] flex items-center justify-center shrink-0">
             <svg viewBox="0 0 36 36" className="w-6 h-6" aria-hidden="true">
@@ -190,53 +149,68 @@ const FalakunaShell: React.FC = () => {
               FALAKUNA
             </p>
             <p className="text-[10px] font-bold text-white/85 leading-tight mt-1">
-              Petualangan Menjelajahi Dunia Matematika dalam Perspektif Islam
+              Bangun Ruang Sisi Lengkung
             </p>
           </div>
         </button>
 
-        {/* Ordered 4 Topics */}
-        <div className="space-y-1.5">
-          <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-[#FFE484]/80">
-            Materi Bangun Ruang
-          </p>
-          {TOPIC_LINKS.map((item) => {
+        {/* ONLY 3 MAIN PAGES: Pertemuan 1, Pertemuan 2, Pertemuan 3 */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFE484]/85">
+              Daftar Pertemuan
+            </p>
+            <span className="text-[10px] font-bold text-[#6EE7B7]">
+              {completedMeetingsCount}/3 Tuntas
+            </span>
+          </div>
+
+          {MEETING_NAV.map((item) => {
             const Icon = item.icon;
-            const unlocked = isShapeUnlocked(item.shape);
-            const active = location === 'materi' && activeShape === item.shape;
-            const done = Boolean(state.completedMissions[item.missionId]);
+            const unlocked = isMeetingUnlocked(item.meeting);
+            const done = isMeetingCompleted(item.meeting);
+            const active = screen === 'pertemuan' && selectedMeeting === item.meeting;
+            const customTopic = teacherConfig.meetings[item.meeting].topic;
 
             return (
               <button
-                key={item.shape}
+                key={item.meeting}
                 type="button"
-                disabled={!unlocked}
-                onClick={() => handleSelectTopic(item.shape)}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-bold transition-all ${
+                onClick={() => openMeeting(item.meeting)}
+                className={`w-full flex items-center justify-between gap-2.5 p-3 rounded-2xl text-left transition-all cursor-pointer ${
                   active
-                    ? 'falakuna-dialogue-box text-[#043927] shadow-md cursor-pointer'
+                    ? 'falakuna-dialogue-box text-[#043927] shadow-md'
                     : unlocked
-                      ? 'text-white/95 hover:bg-white/10 cursor-pointer'
-                      : 'text-white/45 cursor-not-allowed'
+                      ? 'bg-[#043927]/55 border border-[#F2C94C]/30 text-white hover:bg-white/10'
+                      : 'bg-[#03291C]/50 border border-white/10 text-white/55 hover:bg-white/5'
                 }`}
               >
-                <span className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <span
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       active
                         ? 'bg-[#085A3F] text-[#FFE066]'
                         : unlocked
-                          ? 'bg-[#043927]/80 text-[#FFE066]'
-                          : 'bg-[#043927]/40 text-white/40'
+                          ? 'bg-[#085A3F]/80 text-[#FFE066]'
+                          : 'bg-[#03291C] text-white/40'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-5 h-5" />
                   </span>
-                  <span className="truncate">{item.label}</span>
-                </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold leading-tight">{item.label}</p>
+                    <p
+                      className={`text-[11px] truncate mt-0.5 ${
+                        active ? 'text-[#085A3F] font-bold' : 'text-white/75'
+                      }`}
+                    >
+                      {customTopic || item.subtitle}
+                    </p>
+                  </div>
+                </div>
 
                 {!unlocked ? (
-                  <Lock className="w-3.5 h-3.5 text-[#F2C94C]/70 shrink-0" />
+                  <Lock className="w-4 h-4 text-[#F2C94C]/70 shrink-0" />
                 ) : done ? (
                   <CheckCircle2
                     className={`w-4 h-4 shrink-0 ${
@@ -251,51 +225,8 @@ const FalakunaShell: React.FC = () => {
           })}
         </div>
 
-        <div className="border-t border-[#F2C94C]/25 pt-3 space-y-1">
-          <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-[#FFE484]/80 mb-1">
-            Jelajah & Tantangan
-          </p>
-          {SECONDARY_LINKS.map((item) => {
-            const Icon = item.icon;
-            const locked = Boolean(item.requiresP3 && p3Locked);
-            const active = location === item.id;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigateTo(item.id)}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-bold transition-all cursor-pointer ${
-                  active
-                    ? 'falakuna-ribbon-gold text-[#043927]'
-                    : locked
-                      ? 'text-white/55 hover:bg-white/5'
-                      : 'text-white/95 hover:bg-white/10'
-                }`}
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${
-                      active ? 'text-[#043927]' : 'text-[#FFE066]'
-                    }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </span>
-                {locked ? (
-                  <Lock className="w-3 h-3 text-[#FFE066]/80 shrink-0" />
-                ) : item.badge ? (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
-                      active ? 'bg-[#043927] text-[#FFE066]' : 'bg-[#FFE066] text-[#043927]'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-
+        {/* Minimal Companion Utilities (Recap & Teacher Mode) */}
+        <div className="border-t border-[#F2C94C]/25 pt-4 space-y-1.5">
           <button
             type="button"
             onClick={() => {
@@ -303,17 +234,36 @@ const FalakunaShell: React.FC = () => {
               setModal('recap');
               setMobileSidebarOpen(false);
             }}
-            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs font-bold text-white/95 hover:bg-white/10 cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-bold text-white/95 hover:bg-white/10 cursor-pointer"
           >
-            <span className="flex items-center gap-2.5">
-              <Award className="w-4 h-4 text-[#FFE066] shrink-0" />
-              <span>Pencapaian</span>
-            </span>
+            <Award className="w-4 h-4 text-[#FFE066] shrink-0" />
+            <span>Pencapaian & Lencana</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              audioEngine.playClick();
+              setScreen('guru');
+              setMobileSidebarOpen(false);
+            }}
+            className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-bold cursor-pointer ${
+              screen === 'guru'
+                ? 'falakuna-ribbon-gold text-[#043927]'
+                : 'text-white/90 hover:bg-white/10'
+            }`}
+          >
+            <GraduationCap
+              className={`w-4 h-4 shrink-0 ${
+                screen === 'guru' ? 'text-[#043927]' : 'text-[#FFE066]'
+              }`}
+            />
+            <span>Mode & Rekap Guru</span>
           </button>
         </div>
       </div>
 
-      {/* Bottom Hadith Quote Badge matching Reference Image 2 */}
+      {/* Bottom Hadith Quote */}
       <div className="p-3.5 border-t border-[#F2C94C]/30 bg-[#043927]/75">
         <div className="rounded-xl border border-[#F2C94C]/40 bg-[#03291C]/80 p-3 text-center space-y-1">
           <BookOpen className="w-4 h-4 text-[#FFE066] mx-auto" />
@@ -355,11 +305,10 @@ const FalakunaShell: React.FC = () => {
         </div>
       )}
 
-      {/* Right Workspace Column */}
+      {/* Right Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Emerald Breadcrumb & Student Status Bar */}
+        {/* Top Emerald Bar */}
         <header className="sticky top-0 z-20 h-[62px] bg-gradient-to-r from-[#085A3F] via-[#05442F] to-[#085A3F] text-white border-b-2 border-[#F2C94C] px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 shadow-md no-print">
-          {/* Left: Hamburger + Breadcrumb Pill */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -372,18 +321,13 @@ const FalakunaShell: React.FC = () => {
 
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#043927]/85 border border-[#F2C94C]/45 text-xs font-bold min-w-0 truncate">
               <span className="hidden sm:inline text-[#FFE484] whitespace-nowrap">
-                Eksplorasi Matematika
+                FALAKUNA
               </span>
               <ChevronRight className="hidden sm:inline w-3.5 h-3.5 text-[#F2C94C] shrink-0" />
-              <span className="hidden md:inline text-white/90 whitespace-nowrap">
-                Bangun Ruang Sisi Lengkung
-              </span>
-              <ChevronRight className="hidden md:inline w-3.5 h-3.5 text-[#F2C94C] shrink-0" />
-              <span className="text-[#FFE066] truncate">{currentTitle}</span>
+              <span className="text-[#FFE066] truncate">{currentBreadcrumb}</span>
             </div>
           </div>
 
-          {/* Right: Coin Points Pill, Student Pill, Sound, Help */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -400,7 +344,10 @@ const FalakunaShell: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => navigateTo('pembuka')}
+              onClick={() => {
+                audioEngine.playClick();
+                setScreen('pembuka');
+              }}
               className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#043927]/90 border border-[#F2C94C]/60 text-left hover:bg-[#043927] cursor-pointer shrink-0"
               title="Kembali ke beranda atau ganti akun siswa"
             >
@@ -446,43 +393,18 @@ const FalakunaShell: React.FC = () => {
           </div>
         </header>
 
-        {/* Ordered Inner Content Area */}
-        <main
-          className={`flex-1 bg-gradient-to-b from-[#CBE9FA]/45 via-[#F4F8FA] to-[#FFFDF7] ${
-            isFullViewportCanvas ? '' : 'px-3 sm:px-6 py-4 sm:py-5'
-          }`}
-        >
-          <div className={isFullViewportCanvas ? 'h-full' : 'max-w-7xl mx-auto'}>
-            {location === 'materi' && (
-              <UnifiedMaterialStage
-                shape={activeShape}
-                onSelectShape={handleSelectTopic}
-                onNavigate={navigateTo}
-              />
-            )}
-            {location === 'galeri' && <GaleriIslami />}
-            {location === 'pertemuan' && <MeetingsHub onNavigate={navigateTo} />}
-            {location === 'peta' && <AdventureMap onNavigate={(l) => navigateTo(l)} />}
-            {location === 'masjid' && (
-              <HalamanMasjid initialShape={activeShape} onNavigate={navigateTo} />
-            )}
-            {location === 'taman' && (
-              <TamanIlmuMissions
-                initialMissionId={preferredMissionId}
-                onNavigate={navigateTo}
-              />
-            )}
-            {location === 'lab' && <GeometryLab initialShape={activeShape} />}
-            {location === 'musyawarah' && (
-              <RuangMusyawarah onGoToMeetings={() => navigateTo('pertemuan')} />
-            )}
-            {location === 'gerbang' && (
-              <GerbangPengetahuan
+        {/* Main Content: Strictly Pertemuan 1, Pertemuan 2, Pertemuan 3 (or Teacher Mode) */}
+        <main className="flex-1 bg-gradient-to-b from-[#CBE9FA]/45 via-[#F4F8FA] to-[#FFFDF7] px-3 sm:px-6 py-4 sm:py-5">
+          <div className="max-w-7xl mx-auto">
+            {screen === 'pertemuan' && (
+              <PertemuanPage
+                meeting={selectedMeeting}
+                initialShape={preferredShape}
+                onSelectMeeting={openMeeting}
                 onOpenRecap={() => setModal('recap')}
-                onGoToMeetings={() => navigateTo('pertemuan')}
               />
             )}
-            {location === 'guru' && <TeacherPortal />}
+            {screen === 'guru' && <TeacherPortal />}
           </div>
         </main>
       </div>

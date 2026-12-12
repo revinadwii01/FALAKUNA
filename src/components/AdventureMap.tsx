@@ -7,6 +7,7 @@ import { audioEngine } from '../utils/audioEngine';
 
 interface AdventureMapProps {
   onNavigate: (loc: AppLocationId) => void;
+  embedded?: boolean;
 }
 
 const LOCATIONS: {
@@ -47,7 +48,10 @@ const LOCATIONS: {
   },
 ];
 
-export const AdventureMap: React.FC<AdventureMapProps> = ({ onNavigate }) => {
+export const AdventureMap: React.FC<AdventureMapProps> = ({
+  onNavigate,
+  embedded = false,
+}) => {
   const { state, isMeetingUnlocked } = useProgress();
   const [focusedLoc, setFocusedLoc] = useState<AppLocationId>('masjid');
   const [dockCollapsed, setDockCollapsed] = useState(false);
@@ -61,7 +65,13 @@ export const AdventureMap: React.FC<AdventureMapProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="relative w-full h-[calc(100vh-62px)] min-h-[540px] overflow-hidden bg-[#BFE3FA]">
+    <div
+      className={`relative w-full overflow-hidden bg-[#BFE3FA] ${
+        embedded
+          ? 'h-[560px] rounded-2xl border-2 border-[#D4A12A] shadow-md'
+          : 'h-[calc(100vh-62px)] min-h-[540px]'
+      }`}
+    >
       {/* Interactive 3D Map Viewport */}
       <div className="absolute inset-0 z-0">
         <MosqueWorld3D
@@ -69,7 +79,11 @@ export const AdventureMap: React.FC<AdventureMapProps> = ({ onNavigate }) => {
           selectedLocation={focusedLoc}
           onSelectLocation={(id) => {
             audioEngine.playClick();
-            onNavigate(id);
+            if (embedded) {
+              setFocusedLoc(id);
+            } else {
+              onNavigate(id);
+            }
           }}
         />
       </div>
@@ -84,29 +98,31 @@ export const AdventureMap: React.FC<AdventureMapProps> = ({ onNavigate }) => {
             Kawasan Masjid Falakuna
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              audioEngine.playClick();
-              onNavigate('materi');
-            }}
-            className="falakuna-btn-emerald inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full text-white cursor-pointer"
-          >
-            <span>Mulai Materi: Tabung</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#FFE066]" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              audioEngine.playClick();
-              onNavigate('gerbang');
-            }}
-            className="falakuna-ribbon-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full text-[#043927] cursor-pointer"
-          >
-            <span>Mainkan 6 Game</span>
-          </button>
-        </div>
+        {!embedded && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playClick();
+                onNavigate('materi');
+              }}
+              className="falakuna-btn-emerald inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full text-white cursor-pointer"
+            >
+              <span>Mulai Materi: Tabung</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#FFE066]" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                audioEngine.playClick();
+                onNavigate('gerbang');
+              }}
+              className="falakuna-ribbon-gold inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full text-[#043927] cursor-pointer"
+            >
+              <span>Mainkan 6 Game</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Collapsible Bottom Control Dock (Zero Viewport Occlusion) */}
@@ -184,17 +200,19 @@ export const AdventureMap: React.FC<AdventureMapProps> = ({ onNavigate }) => {
                   <p className="text-xs text-[#4A635A]">{selectedMeta.activity}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  audioEngine.playClick();
-                  onNavigate(selectedMeta.id);
-                }}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#065F46] text-[#FAF7F0] hover:bg-[#043927] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Masuki {selectedMeta.title}</span>
-                <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
-              </button>
+              {!embedded && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    audioEngine.playClick();
+                    onNavigate(selectedMeta.id);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#065F46] text-[#FAF7F0] hover:bg-[#043927] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>Masuki {selectedMeta.title}</span>
+                  <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
+                </button>
+              )}
             </div>
           </div>
         )}

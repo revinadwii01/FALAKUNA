@@ -91,7 +91,8 @@ function createFreshStudentState(name: string, className: string): ProgressState
       voiceNarration: true,
     },
     activeMeeting: 1,
-    lastLocation: 'materi',
+    meetingStepProgress: { 1: 0, 2: 0, 3: 0 },
+    lastLocation: 'pertemuan',
     lastUpdatedAt: new Date().toISOString(),
   };
 }
@@ -133,6 +134,11 @@ function hydrateStudentState(raw: Partial<ProgressState>, fallbackId?: string): 
       raw.activeMeeting === 1 || raw.activeMeeting === 2 || raw.activeMeeting === 3
         ? raw.activeMeeting
         : 1,
+    meetingStepProgress: {
+      1: raw.meetingStepProgress?.[1] ?? 0,
+      2: raw.meetingStepProgress?.[2] ?? 0,
+      3: raw.meetingStepProgress?.[3] ?? 0,
+    },
     lastLocation: raw.lastLocation || 'pertemuan',
     lastUpdatedAt: raw.lastUpdatedAt || new Date().toISOString(),
   };
@@ -172,6 +178,7 @@ interface ProgressContextValue {
   logoutStudent: () => void;
   updateStudentProfile: (profile: Partial<StudentProfile>) => void;
   setActiveMeeting: (m: MeetingNumber) => void;
+  saveMeetingStep: (m: MeetingNumber, stepIdx: number) => void;
   setLastLocation: (loc: AppLocationId) => void;
   markLocationVisited: (loc: AppLocationId) => void;
   markShapeExplored: (shape: ShapeType) => void;
@@ -462,6 +469,21 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
+  const saveMeetingStep = (m: MeetingNumber, stepIdx: number) => {
+    updateCurrentStudent((prev) => {
+      if ((prev.meetingStepProgress?.[m] ?? 0) === stepIdx) return prev;
+      return {
+        ...prev,
+        meetingStepProgress: {
+          1: prev.meetingStepProgress?.[1] ?? 0,
+          2: prev.meetingStepProgress?.[2] ?? 0,
+          3: prev.meetingStepProgress?.[3] ?? 0,
+          [m]: stepIdx,
+        },
+      };
+    });
+  };
+
   const saveMissionStepProgress = (
     missionId: string,
     stepIdx: number,
@@ -661,7 +683,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
       const m1Prog = s.missionProgress['misi-1'];
       return {
         meeting: 1,
-        location: 'materi',
+        location: 'pertemuan',
         shape: 'tabung',
         missionId: 'misi-1',
         label: m1Prog
@@ -675,7 +697,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!s.completedMissions['misi-2']) {
         return {
           meeting: 2,
-          location: 'materi',
+          location: 'pertemuan',
           shape: 'setengah_bola',
           missionId: 'misi-2',
           label: 'Pertemuan 2: Setengah Bola',
@@ -683,7 +705,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       return {
         meeting: 2,
-        location: 'materi',
+        location: 'pertemuan',
         shape: 'kerucut',
         missionId: 'misi-4',
         label: 'Pertemuan 2: Kerucut',
@@ -694,7 +716,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!s.completedMissions['misi-3']) {
       return {
         meeting: 3,
-        location: 'materi',
+        location: 'pertemuan',
         shape: 'gabungan',
         missionId: 'misi-3',
         label: 'Pertemuan 3: Gabungan',
@@ -704,15 +726,15 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!s.groupWorksheet.savedAt) {
       return {
         meeting: 3,
-        location: 'musyawarah',
-        label: 'Pertemuan 3: Tantangan Kelompok',
+        location: 'pertemuan',
+        label: 'Pertemuan 3: Musyawarah Kelompok',
       };
     }
 
     return {
       meeting: 3,
-      location: 'gerbang',
-      label: 'Pertemuan 3: Permainan Akhir',
+      location: 'pertemuan',
+      label: 'Pertemuan 3: Tantangan Akhir',
     };
   };
 
@@ -738,6 +760,7 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({
         logoutStudent,
         updateStudentProfile,
         setActiveMeeting,
+        saveMeetingStep,
         setLastLocation,
         markLocationVisited,
         markShapeExplored,

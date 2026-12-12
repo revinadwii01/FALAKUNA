@@ -107,13 +107,13 @@ export const OpeningScreen: React.FC<OpeningScreenProps> = ({
 
     triggerTransition(() => {
       if (hasSaved) {
-        onResumeTarget(loadedNext.location, {
+        onResumeTarget('pertemuan', {
           meeting: loadedNext.meeting,
           shape: loadedNext.shape,
           missionId: loadedNext.missionId,
         });
       } else {
-        onResumeTarget('peta');
+        onResumeTarget('pertemuan', { meeting: 1, shape: 'tabung' });
       }
     }, loadedState.student.name);
   };

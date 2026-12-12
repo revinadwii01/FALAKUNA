@@ -190,6 +190,7 @@ export interface ProgressState {
   groupWorksheet: GroupWorksheetData;
   audio: AudioSettings;
   activeMeeting: MeetingNumber;
+  meetingStepProgress?: Record<MeetingNumber, number>;
   lastLocation: AppLocationId;
   lastUpdatedAt: string;
 }

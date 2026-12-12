@@ -764,19 +764,27 @@ export const GeometryExplorer3D: React.FC<GeometryExplorerProps> = ({
         registerPart(sideCyl, 'badan_masjid', 'Tiang Menara Samping (Tabung)');
         compHolder.add(sideCyl);
 
-        const sideConeH = sideR * 2.4;
+        const sideConeH = sideR * 2.9;
         const sideCone = new THREE.Mesh(
-          new THREE.ConeGeometry(sideR * 1.1, sideConeH, 24),
+          new THREE.ConeGeometry(sideR * 1.18, sideConeH, 24),
           createMatDome()
         );
         sideCone.position.set(sideX, sideCylH + sideConeH / 2, 0);
         registerPart(sideCone, 'menara_kerucut', 'Atap Puncak Menara (Kerucut)');
         compHolder.add(sideCone);
 
+        const sideFinial = new THREE.Mesh(
+          new THREE.ConeGeometry(0.06, 0.32, 12),
+          createMatGold()
+        );
+        sideFinial.position.set(sideX, sideCylH + sideConeH + 0.14, 0);
+        compHolder.add(sideFinial);
+
         handles.explodeItems.push(
           { obj: domeCap, basePos: new THREE.Vector3(0, bodyH, 0), offset: new THREE.Vector3(0, 0.85, 0) },
           { obj: finial, basePos: new THREE.Vector3(0, bodyH + R + 0.2, 0), offset: new THREE.Vector3(0, 0.85, 0) },
-          { obj: sideCone, basePos: new THREE.Vector3(sideX, sideCylH + sideConeH / 2, 0), offset: new THREE.Vector3(0, 0.75, 0) }
+          { obj: sideCone, basePos: new THREE.Vector3(sideX, sideCylH + sideConeH / 2, 0), offset: new THREE.Vector3(0, 0.75, 0) },
+          { obj: sideFinial, basePos: new THREE.Vector3(sideX, sideCylH + sideConeH + 0.14, 0), offset: new THREE.Vector3(0, 0.75, 0) }
         );
 
         if (cross) {
@@ -812,8 +820,13 @@ export const GeometryExplorer3D: React.FC<GeometryExplorerProps> = ({
 
     rebuildTriggerRef.current = buildSubject;
     resetCamTriggerRef.current = () => {
-      camera.position.set(5.2, 3.8, 6.8);
-      controls.target.set(0, 1.1, 0);
+      if (propsRef.current.shape === 'gabungan') {
+        camera.position.set(5.8, 4.4, 7.8);
+        controls.target.set(0.45, 1.35, 0);
+      } else {
+        camera.position.set(5.2, 3.8, 6.8);
+        controls.target.set(0, 1.1, 0);
+      }
       controls.update();
     };
 

@@ -143,8 +143,8 @@ export const TeacherPortal: React.FC = () => {
 
           <form onSubmit={handlePinSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-[#0E221B] mb-1.5">
-                Masukkan PIN Guru (PIN bawaan: <span className="font-math font-bold">1234</span>)
+              <label className="block text-sm font-bold text-[#0E221B] mb-1.5">
+                Masukkan PIN Khusus Guru
               </label>
               <input
                 type="password"
@@ -153,35 +153,23 @@ export const TeacherPortal: React.FC = () => {
                   setPinInput(e.target.value);
                   setPinError(false);
                 }}
-                placeholder="Ketik PIN guru..."
-                className="w-full px-4 py-2.5 rounded-xl border border-[#D9CEB8] bg-white font-math text-base focus:outline-none focus:border-[#065F46]"
+                placeholder="Masukkan PIN guru..."
+                className="w-full px-4 py-2.5 rounded-xl border-2 border-[#D9CEB8] bg-white text-base font-bold focus:outline-none focus:border-[#085A3F]"
               />
               {pinError && (
-                <p className="text-xs text-red-700 mt-1.5">
-                  PIN tidak cocok. Gunakan PIN bawaan 1234 atau PIN yang telah Anda simpan.
+                <p className="text-xs font-bold text-red-700 mt-1.5">
+                  PIN tidak sesuai. Silakan periksa kembali PIN guru Anda.
                 </p>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
-              <button
-                type="submit"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#065F46] text-[#FAF7F0] hover:bg-[#043927] cursor-pointer"
-              >
-                <Unlock className="w-4 h-4 text-[#D4AF37]" />
-                <span>Buka Mode Guru</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  audioEngine.playSuccess();
-                  setUnlocked(true);
-                }}
-                className="px-4 py-2.5 text-xs font-semibold rounded-xl border border-[#D9CEB8] text-[#043927] hover:bg-[#F3EDE0] cursor-pointer"
-              >
-                Masuk Cepat
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="falakuna-btn-emerald w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold rounded-full text-white cursor-pointer"
+            >
+              <Unlock className="w-4 h-4 text-[#FFE066]" />
+              <span>Buka Portal Guru</span>
+            </button>
           </form>
         </div>
       </div>

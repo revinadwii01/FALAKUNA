@@ -5,7 +5,10 @@ import { useProgress } from '../context/ProgressContext';
 import { ShapeType, SolidPartId } from '../types/falakuna';
 import { audioEngine } from '../utils/audioEngine';
 
-export const GeometryLab: React.FC<{ initialShape?: ShapeType }> = ({ initialShape }) => {
+export const GeometryLab: React.FC<{ initialShape?: ShapeType; embedded?: boolean }> = ({
+  initialShape,
+  embedded = false,
+}) => {
   const { isShapeUnlocked, markShapeExplored } = useProgress();
   const [shape, setShape] = useState<ShapeType>(() =>
     initialShape && isShapeUnlocked(initialShape) ? initialShape : 'tabung'
@@ -137,7 +140,13 @@ export const GeometryLab: React.FC<{ initialShape?: ShapeType }> = ({ initialSha
   }, [shape, radius, height]);
 
   return (
-    <div className="relative w-full h-[calc(100vh-62px)] min-h-[580px] overflow-hidden bg-[#F5EFE2]">
+    <div
+      className={`relative w-full overflow-hidden bg-[#F5EFE2] ${
+        embedded
+          ? 'h-[560px] rounded-2xl border-2 border-[#D4A12A] shadow-md'
+          : 'h-[calc(100vh-62px)] min-h-[580px]'
+      }`}
+    >
       {/* Center 100% Unobstructed 3D Viewport */}
       <div className="absolute inset-0 z-0">
         <GeometryExplorer3D

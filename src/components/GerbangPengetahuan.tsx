@@ -27,52 +27,52 @@ type GameTab = 'rakit3d' | 'tts' | 'cocokkan' | 'susun' | 'tebak3d' | 'cepat';
 export const GerbangPengetahuan: React.FC<{
   onOpenRecap: () => void;
   onGoToMeetings?: () => void;
-}> = ({ onOpenRecap, onGoToMeetings }) => {
+  embedded?: boolean;
+}> = ({ onOpenRecap, onGoToMeetings, embedded = false }) => {
   const { state, recordGameScore } = useProgress();
   const [activeGame, setActiveGame] = useState<GameTab>('rakit3d');
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="falakuna-btn-emerald rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-xs font-bold text-[#FFE066]">
-            Arena Permainan Interaktif · 6 Game Matematika 3D
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white">
-            Gerbang Pengetahuan & Tantangan Falakuna
-          </h1>
-          <p className="text-xs text-white/90">
-            Pilih permainan favoritmu untuk melatih pemahaman Tabung, ½ Bola, Kerucut, dan Gabungan!
+    <div className="space-y-4">
+      {/* Compact Arena Strip */}
+      <div className="bg-white border-2 border-[#D4A12A] rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-[#043927]">
+            Arena 6 Permainan Matematika Falakuna
+          </h2>
+          <p className="text-xs text-[#2B4C40]">
+            Pilih permainan di bawah untuk melatih Tabung, ½ Bola, Kerucut, dan Gabungan, lalu tekan Selanjutnya jika sudah selesai!
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {onGoToMeetings && (
+        {!embedded && (
+          <div className="flex flex-wrap items-center gap-2">
+            {onGoToMeetings && (
+              <button
+                type="button"
+                onClick={() => {
+                  audioEngine.playClick();
+                  onGoToMeetings();
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-[#F4F8FA] border border-[#CBD5E1] text-[#043927] hover:bg-[#EAF8F1] cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-[#085A3F]" />
+                <span>Kembali ke Materi</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 audioEngine.playClick();
-                onGoToMeetings();
+                onOpenRecap();
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-[#043927] border border-[#F2C94C] text-white hover:bg-black/25 cursor-pointer"
+              className="falakuna-ribbon-gold inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full text-[#043927] cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#FFE066]" />
-              <span>3 Pertemuan</span>
+              <Trophy className="w-4 h-4" />
+              <span>Rekap & Lencana ({state.points} Poin)</span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              audioEngine.playClick();
-              onOpenRecap();
-            }}
-            className="falakuna-ribbon-gold inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-full text-[#043927] cursor-pointer"
-          >
-            <Trophy className="w-4 h-4" />
-            <span>Rekap & Lencana ({state.points} Poin)</span>
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* 6 Game Selector Tabs */}
